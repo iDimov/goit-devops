@@ -1,0 +1,78 @@
+controller:
+  serviceType: LoadBalancer
+  servicePort: 80
+  loadBalancerSourceRanges: ${allowed_cidrs}
+
+  # Builds run only in Kubernetes agents
+  numExecutors: 0
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+  additionalPlugins:
+    - credentials-binding
+    - job-dsl
+
+  additionalExistingSecrets:
+    - name: ${github_secret}
+      keyName: username
+    - name: ${github_secret}
+      keyName: token
+
+  JCasC:
+    configScripts:
+      environment: |
+        jenkins:
+          globalNodeProperties:
+            - envVars:
+                env:
+                  - key: ECR_REPOSITORY
+                    value: "${ecr_repository_url}"
+                  - key: GITOPS_REPO
+                    value: "${gitops_repo_url}"
+      credentials: |
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: github
+                      username: "$${${github_secret}-username}"
+                      password: "$${${github_secret}-token}"
+      jobs: |
+        jobs:
+          - script: |
+              pipelineJob('django-app') {
+                properties {
+                  disableConcurrentBuilds()
+                  pipelineTriggers {
+                    triggers {
+                      pollSCM {
+                        scmpoll_spec('H/2 * * * *')
+                      }
+                    }
+                  }
+                }
+                definition {
+                  cpsScm {
+                    scm {
+                      git {
+                        remote {
+                          url('${source_repo_url}')
+                        }
+                        branch('${source_branch}')
+                      }
+                    }
+                    scriptPath('lesson-8-9/Jenkinsfile')
+                  }
+                }
+              }
+
+persistence:
+  size: 8Gi
