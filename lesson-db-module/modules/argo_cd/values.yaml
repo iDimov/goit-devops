@@ -1,0 +1,18 @@
+server:
+  service:
+    type: LoadBalancer
+    loadBalancerSourceRanges: ${allowed_cidrs}
+
+configs:
+  cm:
+    # How often to check Git for changes
+    timeout.reconciliation: 60s
+    timeout.reconciliation.jitter: 0s
+
+# Not used in this project
+dex:
+  enabled: false
+applicationSet:
+  replicas: 0
+notifications:
+  enabled: false

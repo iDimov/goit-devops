@@ -1,0 +1,65 @@
+pipeline {
+    agent {
+        kubernetes {
+            yaml '''
+                apiVersion: v1
+                kind: Pod
+                spec:
+                  serviceAccountName: kaniko
+                  containers:
+                    - name: kaniko
+                      image: gcr.io/kaniko-project/executor:v1.24.0-debug
+                      command: ["sleep"]
+                      args: ["infinity"]
+                      resources:
+                        requests:
+                          cpu: 250m
+                          memory: 512Mi
+                    - name: git
+                      image: alpine/git:2.49.1
+                      command: ["sleep"]
+                      args: ["infinity"]
+            '''
+        }
+    }
+
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+    }
+
+    // ECR_REPOSITORY and GITOPS_REPO are set in the Jenkins configuration by Terraform
+    stages {
+        stage('Build and push image') {
+            steps {
+                container('kaniko') {
+                    sh '/kaniko/executor --context "$WORKSPACE/django" --destination "$ECR_REPOSITORY:$GIT_COMMIT"'
+                }
+            }
+        }
+
+        stage('Update image tag') {
+            steps {
+                container('git') {
+                    withCredentials([gitUsernamePassword(credentialsId: 'github')]) {
+                        sh '''
+                            rm -rf gitops
+                            git clone --depth 1 --branch main "$GITOPS_REPO" gitops
+                            cd gitops
+                            sed -i "s/^  tag: .*/  tag: \\"$GIT_COMMIT\\"/" charts/django-app/values.yaml
+
+                            if git diff --quiet; then
+                                echo "Tag is already up to date"
+                                exit 0
+                            fi
+
+                            git config user.name jenkins
+                            git config user.email jenkins@localhost
+                            git commit -am "Update django-app image to $GIT_COMMIT"
+                            git push origin main
+                        '''
+                    }
+                }
+            }
+        }
+    }
+}
