@@ -134,6 +134,9 @@ module "rds" {
   # EKS nodes and pods run in the private subnets
   allowed_cidr_blocks = local.private_subnets
 
+  # Maximum for the AWS free plan
+  backup_retention_period = 1
+
   # Lets terraform destroy work without leaving a snapshot
   skip_final_snapshot = true
 }

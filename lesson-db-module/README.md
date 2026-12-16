@@ -102,6 +102,7 @@ aws rds describe-db-engine-versions --engine aurora-postgresql \
 - Без `apply_immediately = true` частина змін застосується лише у вікно обслуговування.
 - У продакшні вказуйте `engine_version` явно. Значення `null` бере поточну версію AWS за замовчуванням, а вона з часом змінюється.
 - Aurora не підтримує класи `db.t4g.micro` і `db.t4g.small`.
+- Безкоштовний план AWS (Free plan) має обмеження: резервні копії RDS зберігаються не довше 1 дня, а звичайний кластер Aurora створити не можна (помилка `FreeTierRestrictionError`). Тому в `main.tf` задано `backup_retention_period = 1`, а для `use_aurora = true` потрібен платний план.
 
 ## Змінні
 
