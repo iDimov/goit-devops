@@ -1,0 +1,34 @@
+image:
+  # Set by the Argo CD application
+  repository: ""
+  # Updated by Jenkins
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+# Secret with POSTGRES_PASSWORD and DJANGO_SECRET_KEY, created by Terraform
+secretName: django-app-secret
+
+# Environment variables for the ConfigMap.
+# POSTGRES_HOST, POSTGRES_DB and POSTGRES_USER are set by the Argo CD application
+config:
+  POSTGRES_PORT: "5432"
+  DJANGO_DEBUG: "0"
+  DJANGO_ALLOWED_HOSTS: localhost,.elb.amazonaws.com

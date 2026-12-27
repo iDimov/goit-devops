@@ -1,0 +1,21 @@
+# Grafana comes with dashboards for the cluster, nodes and pods
+grafana:
+  fullnameOverride: grafana
+  service:
+    type: ClusterIP
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+
+# EKS hides these components, there is nothing to scrape
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false

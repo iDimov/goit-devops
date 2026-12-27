@@ -1,0 +1,14 @@
+# Values are set in argo_cd.tf
+
+# - name: gitops
+#   url: https://github.com/user/repo.git
+repositories: []
+
+# - name: django-app
+#   namespace: django-app
+#   repoURL: https://github.com/user/repo.git
+#   targetRevision: main
+#   path: charts/django-app
+#   parameters:
+#     image.repository: registry/image
+applications: []
