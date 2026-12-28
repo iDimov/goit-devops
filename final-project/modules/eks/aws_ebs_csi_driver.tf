@@ -1,4 +1,4 @@
-# EBS volumes for Jenkins and PostgreSQL
+# EBS volumes for Jenkins
 resource "aws_iam_role" "ebs_csi" {
   name = "${var.cluster_name}-ebs-csi"
 

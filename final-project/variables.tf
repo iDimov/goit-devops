@@ -1,3 +1,9 @@
+variable "source_repo_url" {
+  description = "Repository with the application code and Jenkinsfile"
+  type        = string
+  default     = "https://github.com/iDimov/goit-devops.git"
+}
+
 variable "gitops_repo_url" {
   description = "Repository with the Helm chart: Jenkins updates it, Argo CD deploys from it"
   type        = string

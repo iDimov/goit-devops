@@ -68,6 +68,7 @@ final-project/
 - **Security Groups:** до бази можна підключитися тільки з кластера і тільки на порт 5432.
 - **IAM:** Kaniko та EBS CSI driver мають власні ролі (EKS Pod Identity). Kaniko може пушити лише в один ECR-репозиторій.
 - **Доступ до сервісів:** Jenkins, Argo CD і Grafana відкриваються тільки через `kubectl port-forward`.
+- **Argo CD:** може розгортати лише ConfigMap, Service, Deployment і HPA, тільки в namespace `django-app` і тільки з GitOps-репозиторію.
 - **Секрети:** паролі генеруються автоматично, у Git їх немає. Вони є у стейті Terraform, тому бакет зашифрований і закритий від публічного доступу.
 
 ## Вимоги
@@ -75,7 +76,7 @@ final-project/
 - Terraform 1.5+, AWS CLI з доступом до акаунта, kubectl.
 - [Fine-grained токен GitHub](https://github.com/settings/personal-access-tokens/new) з доступом лише до `goit-devops-gitops` і правом **Contents: Read and write**.
 
-Регіон — `eu-north-1`. Для іншого акаунта змініть ім'я S3-бакета в `main.tf` і `backend.tf`, а також `gitops_repo_url` і `github_username` у `variables.tf`.
+Регіон — `eu-north-1`. Для іншого акаунта змініть ім'я S3-бакета в `main.tf` і `backend.tf`, а також `source_repo_url`, `gitops_repo_url` і `github_username` у `variables.tf`.
 
 ## 1. Розгортання
 
@@ -133,6 +134,12 @@ kubectl get service django-app -n django-app -o jsonpath='http://{.status.loadBa
 1. **Jenkins:** job `django-app` запускається автоматично протягом 2 хвилин. У **Console Output** мають бути рядки `Pushed ...` і `main -> main`.
 2. **Argo CD:** застосунок `django-app` має бути у стані **Synced** і **Healthy**. До завершення першої збірки образу ще немає, тому стан буде **Degraded** або **Progressing**.
 3. **Повний цикл:** змініть заголовок у `Django/app/core/templates/core/index.html`, запуште коміт у гілку `final-project` і оновіть сторінку застосунку через кілька хвилин.
+
+Якщо токен GitHub змінився, після `terraform apply` перезапустіть Jenkins, щоб він прочитав новий:
+
+```bash
+kubectl rollout restart statefulset jenkins -n jenkins
+```
 
 ## 4. Моніторинг
 

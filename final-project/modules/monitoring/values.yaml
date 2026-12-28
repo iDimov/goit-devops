@@ -12,6 +12,11 @@ prometheus:
         cpu: 200m
         memory: 512Mi
 
+# This feature adds finalizers that block terraform destroy
+prometheusOperator:
+  featureGates:
+    StatusForConfigurationResources: false
+
 # EKS hides these components, there is nothing to scrape
 kubeControllerManager:
   enabled: false

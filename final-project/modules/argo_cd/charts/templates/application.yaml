@@ -1,5 +1,31 @@
 {{- range .Values.applications }}
 ---
+# Limits what a commit to the GitOps repository can deploy
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
+  # Keep the project until the application is deleted
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  sourceRepos:
+    - {{ .repoURL }}
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: {{ .namespace }}
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: autoscaling
+      kind: HorizontalPodAutoscaler
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -9,7 +35,7 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: {{ .name }}
   source:
     repoURL: {{ .repoURL }}
     targetRevision: {{ .targetRevision }}

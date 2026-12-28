@@ -87,10 +87,10 @@ module "eks" {
   cluster_name    = "final-project-eks"
   cluster_version = "1.37"
   subnet_ids      = module.vpc.private_subnet_ids
-  instance_type   = "t3.medium"
-  desired_size    = 3
+  instance_type   = "t3.large"
+  desired_size    = 2
   min_size        = 2
-  max_size        = 4
+  max_size        = 3
 
   # Nodes need the NAT route to join the cluster
   depends_on = [module.vpc]
@@ -125,7 +125,7 @@ module "jenkins" {
   cluster_name       = module.eks.cluster_name
   ecr_repository_url = module.ecr.repository_url
   ecr_repository_arn = module.ecr.repository_arn
-  source_repo_url    = "https://github.com/iDimov/goit-devops.git"
+  source_repo_url    = var.source_repo_url
   source_branch      = "final-project"
   jenkinsfile_path   = "final-project/Django/Jenkinsfile"
   gitops_repo_url    = var.gitops_repo_url
